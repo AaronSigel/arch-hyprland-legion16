@@ -1,0 +1,44 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Usage: change_volume [+N|-N|mute]
+# Adjusts the default sink volume using PipeWire's wpctl.
+
+notify() {
+  command -v notify-send >/dev/null 2>&1 || return 0
+  local msg="$1"
+  notify-send -a "Audio" "Volume" "$msg"
+}
+
+if [[ $# -lt 1 ]]; then
+  echo "Usage: change_volume [+N|-N|mute]" >&2
+  exit 1
+fi
+
+arg="$1"
+
+case "$arg" in
+  mute)
+    wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle
+    notify "Mute toggled"
+    ;;
+  +*|-*)
+    # Convert +5 -> 5%+ and -5 -> 5%-
+    delta=${arg#?}
+    if ! [[ "$delta" =~ ^[0-9]+$ ]]; then
+      echo "Invalid step: $arg" >&2
+      exit 2
+    fi
+    if [[ ${arg:0:1} == "+" ]]; then
+      op="${delta}%+"
+    else
+      op="${delta}%-"
+    fi
+    wpctl set-volume -l 1.0 @DEFAULT_AUDIO_SINK@ "$op"
+    ;;
+  *)
+    echo "Invalid argument: $arg" >&2
+    exit 2
+    ;;
+esac
+

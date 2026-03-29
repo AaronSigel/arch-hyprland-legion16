@@ -1,0 +1,37 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+action="${1:-}"
+layout="$(hyprctl getoption general:layout 2>/dev/null | awk '/str:/ {print $2}')"
+
+dispatch() {
+  hyprctl dispatch layoutmsg "$1"
+}
+
+case "$action" in
+  prev)
+    if [[ "$layout" == "master" ]]; then
+      dispatch rollprev
+    else
+      dispatch swapsplit
+    fi
+    ;;
+  next)
+    if [[ "$layout" == "master" ]]; then
+      dispatch rollnext
+    else
+      dispatch togglesplit
+    fi
+    ;;
+  primary)
+    if [[ "$layout" == "master" ]]; then
+      dispatch swapwithmaster master
+    else
+      notify-send -a "Layout" "Layout action unavailable" "Primary action is only defined for master layout"
+    fi
+    ;;
+  *)
+    echo "Usage: layout_action {prev|next|primary}" >&2
+    exit 1
+    ;;
+esac

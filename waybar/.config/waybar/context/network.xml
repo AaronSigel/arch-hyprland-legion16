@@ -1,0 +1,244 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<interface>
+  <object class="GtkMenu" id="menu">
+
+    <child>
+      <object class="GtkMenuItem" id="action-1">
+        <property name="label">Dissconect</property>
+      </object>
+    </child>
+
+    <child>
+      <object class="GtkMenuItem" id="action-2">
+        <property name="label">Reconnect</property>
+      </object>
+    </child>
+
+    <child>
+      <object class="GtkMenuItem" id="vpn-root">
+        <property name="label">VPN</property>
+        <child type="submenu">
+          <object class="GtkMenu">
+            <child>
+              <object class="GtkMenuItem" id="vpn-1">
+                <property name="label">Con_ST</property>
+                <child type="submenu">
+                  <object class="GtkMenu">
+                    <child>
+                      <object class="GtkMenuItem" id="vpn-1-connect">
+                        <property name="label">Connect</property>
+                      </object>
+                    </child>
+                    <child>
+                      <object class="GtkMenuItem" id="vpn-1-disconnect">
+                        <property name="label">Disconnect</property>
+                      </object>
+                    </child>
+                  </object>
+                </child>
+              </object>
+            </child>
+            <child>
+              <object class="GtkMenuItem" id="vpn-2">
+                <property name="label">fw1</property>
+                <child type="submenu">
+                  <object class="GtkMenu">
+                    <child>
+                      <object class="GtkMenuItem" id="vpn-2-connect">
+                        <property name="label">Connect</property>
+                      </object>
+                    </child>
+                    <child>
+                      <object class="GtkMenuItem" id="vpn-2-disconnect">
+                        <property name="label">Disconnect</property>
+                      </object>
+                    </child>
+                  </object>
+                </child>
+              </object>
+            </child>
+            <child>
+              <object class="GtkMenuItem" id="vpn-3">
+                <property name="label">fw2</property>
+                <child type="submenu">
+                  <object class="GtkMenu">
+                    <child>
+                      <object class="GtkMenuItem" id="vpn-3-connect">
+                        <property name="label">Connect</property>
+                      </object>
+                    </child>
+                    <child>
+                      <object class="GtkMenuItem" id="vpn-3-disconnect">
+                        <property name="label">Disconnect</property>
+                      </object>
+                    </child>
+                  </object>
+                </child>
+              </object>
+            </child>
+            <child>
+              <object class="GtkMenuItem" id="vpn-4">
+                <property name="label">Tun_ST</property>
+                <child type="submenu">
+                  <object class="GtkMenu">
+                    <child>
+                      <object class="GtkMenuItem" id="vpn-4-connect">
+                        <property name="label">Connect</property>
+                      </object>
+                    </child>
+                    <child>
+                      <object class="GtkMenuItem" id="vpn-4-disconnect">
+                        <property name="label">Disconnect</property>
+                      </object>
+                    </child>
+                  </object>
+                </child>
+              </object>
+            </child>
+            <child>
+              <object class="GtkMenuItem" id="vpn-5">
+                <property name="label">(empty)</property>
+                <property name="sensitive">False</property>
+                <child type="submenu">
+                  <object class="GtkMenu">
+                    <child>
+                      <object class="GtkMenuItem" id="vpn-5-connect">
+                        <property name="label">Connect</property>
+                        <property name="sensitive">False</property>
+                      </object>
+                    </child>
+                    <child>
+                      <object class="GtkMenuItem" id="vpn-5-disconnect">
+                        <property name="label">Disconnect</property>
+                        <property name="sensitive">False</property>
+                      </object>
+                    </child>
+                  </object>
+                </child>
+              </object>
+            </child>
+            <child>
+              <object class="GtkMenuItem" id="vpn-6">
+                <property name="label">(empty)</property>
+                <property name="sensitive">False</property>
+                <child type="submenu">
+                  <object class="GtkMenu">
+                    <child>
+                      <object class="GtkMenuItem" id="vpn-6-connect">
+                        <property name="label">Connect</property>
+                        <property name="sensitive">False</property>
+                      </object>
+                    </child>
+                    <child>
+                      <object class="GtkMenuItem" id="vpn-6-disconnect">
+                        <property name="label">Disconnect</property>
+                        <property name="sensitive">False</property>
+                      </object>
+                    </child>
+                  </object>
+                </child>
+              </object>
+            </child>
+            <child>
+              <object class="GtkMenuItem" id="vpn-7">
+                <property name="label">(empty)</property>
+                <property name="sensitive">False</property>
+                <child type="submenu">
+                  <object class="GtkMenu">
+                    <child>
+                      <object class="GtkMenuItem" id="vpn-7-connect">
+                        <property name="label">Connect</property>
+                        <property name="sensitive">False</property>
+                      </object>
+                    </child>
+                    <child>
+                      <object class="GtkMenuItem" id="vpn-7-disconnect">
+                        <property name="label">Disconnect</property>
+                        <property name="sensitive">False</property>
+                      </object>
+                    </child>
+                  </object>
+                </child>
+              </object>
+            </child>
+            <child>
+              <object class="GtkMenuItem" id="vpn-8">
+                <property name="label">(empty)</property>
+                <property name="sensitive">False</property>
+                <child type="submenu">
+                  <object class="GtkMenu">
+                    <child>
+                      <object class="GtkMenuItem" id="vpn-8-connect">
+                        <property name="label">Connect</property>
+                        <property name="sensitive">False</property>
+                      </object>
+                    </child>
+                    <child>
+                      <object class="GtkMenuItem" id="vpn-8-disconnect">
+                        <property name="label">Disconnect</property>
+                        <property name="sensitive">False</property>
+                      </object>
+                    </child>
+                  </object>
+                </child>
+              </object>
+            </child>
+            <child>
+              <object class="GtkMenuItem" id="vpn-9">
+                <property name="label">(empty)</property>
+                <property name="sensitive">False</property>
+                <child type="submenu">
+                  <object class="GtkMenu">
+                    <child>
+                      <object class="GtkMenuItem" id="vpn-9-connect">
+                        <property name="label">Connect</property>
+                        <property name="sensitive">False</property>
+                      </object>
+                    </child>
+                    <child>
+                      <object class="GtkMenuItem" id="vpn-9-disconnect">
+                        <property name="label">Disconnect</property>
+                        <property name="sensitive">False</property>
+                      </object>
+                    </child>
+                  </object>
+                </child>
+              </object>
+            </child>
+            <child>
+              <object class="GtkMenuItem" id="vpn-10">
+                <property name="label">(empty)</property>
+                <property name="sensitive">False</property>
+                <child type="submenu">
+                  <object class="GtkMenu">
+                    <child>
+                      <object class="GtkMenuItem" id="vpn-10-connect">
+                        <property name="label">Connect</property>
+                        <property name="sensitive">False</property>
+                      </object>
+                    </child>
+                    <child>
+                      <object class="GtkMenuItem" id="vpn-10-disconnect">
+                        <property name="label">Disconnect</property>
+                        <property name="sensitive">False</property>
+                      </object>
+                    </child>
+                  </object>
+                </child>
+              </object>
+            </child>
+          </object>
+        </child>
+      </object>
+    </child>
+
+    <child><object class="GtkSeparatorMenuItem" id="separator"/></child>
+
+    <child>
+      <object class="GtkMenuItem" id="action-3">
+        <property name="label"> Network settings</property>
+      </object>
+    </child>
+
+  </object>
+</interface>

@@ -1,0 +1,40 @@
+#!/bin/bash
+set -euo pipefail
+
+if ! command -v powerprofilesctl >/dev/null 2>&1; then
+    notify-send --icon dialog-error --app-name "$0" \
+                "Profile switch unavailable" "powerprofilesctl is not installed"
+    exit 1
+fi
+
+mapfile -t PROFILES < <(powerprofilesctl list | sed -n 's/^[ *]*\([^:]*\):$/\1/p')
+CURRENT="$(powerprofilesctl get)"
+
+if [[ ${#PROFILES[@]} -eq 0 ]]; then
+    notify-send --icon dialog-error --app-name "$0" \
+                "Profile switch unavailable" "No power profiles were reported"
+    exit 1
+fi
+
+NEXT_INDEX=0
+for i in "${!PROFILES[@]}"; do
+    if [[ "${PROFILES[$i]}" == "$CURRENT" ]]; then
+        NEXT_INDEX=$(( (i + 1) % ${#PROFILES[@]} ))
+        break
+    fi
+done
+
+NEXT_PROFILE="${PROFILES[$NEXT_INDEX]}"
+powerprofilesctl set "$NEXT_PROFILE"
+
+if [[ "$NEXT_PROFILE" == "performance" ]]; then
+    ICON="power-profile-performance"
+elif [[ "$NEXT_PROFILE" == "balanced" ]]; then
+    ICON="power-profile-balanced"
+else
+    ICON="power-profile-power-saver"
+fi
+
+notify-send --icon "$ICON" --app-name "$0" \
+            "Profile changed" "$NEXT_PROFILE" \
+            -h "string:x-canonical-private-synchronous:$0"

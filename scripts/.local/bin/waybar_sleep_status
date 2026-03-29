@@ -1,0 +1,64 @@
+#!/usr/bin/env python3
+import json
+import subprocess
+
+
+CHECKS = {
+    "Suspend": "CanSuspend",
+    "Hibernate": "CanHibernate",
+    "Suspend then hibernate": "CanSuspendThenHibernate",
+}
+
+
+def available(method: str) -> bool:
+    try:
+        result = subprocess.run(
+            [
+                "busctl",
+                "call",
+                "org.freedesktop.login1",
+                "/org/freedesktop/login1",
+                "org.freedesktop.login1.Manager",
+                method,
+            ],
+            check=True,
+            capture_output=True,
+            text=True,
+        )
+    except (OSError, subprocess.CalledProcessError):
+        return False
+    return '"yes"' in result.stdout or '"challenge"' in result.stdout
+
+
+def main() -> None:
+    states = {name: available(method) for name, method in CHECKS.items()}
+    tooltip = ["Sleep actions"]
+    tooltip.extend(
+        f"{name}: {'available' if is_available else 'unavailable'}"
+        for name, is_available in states.items()
+    )
+
+    if states["Suspend then hibernate"]:
+        text = "󰒲+"
+        module_class = "hybrid"
+    elif states["Hibernate"]:
+        text = "󰤄"
+        module_class = "hibernate"
+    else:
+        text = "󰒲"
+        module_class = "suspend"
+
+    print(
+        json.dumps(
+            {
+                "text": text,
+                "tooltip": "\n".join(tooltip),
+                "class": module_class,
+            },
+            ensure_ascii=False,
+        )
+    )
+
+
+if __name__ == "__main__":
+    main()

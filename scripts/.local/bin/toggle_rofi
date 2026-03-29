@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Toggle a rofi menu: if rofi is open, close it; otherwise run the given command.
+
+if pgrep -x rofi >/dev/null 2>&1; then
+  pkill -x rofi || true
+  exit 0
+fi
+
+if [[ $# -gt 0 ]]; then
+  ("$@") &
+else
+  (rofi -show drun) &
+fi
+
+exit 0
+

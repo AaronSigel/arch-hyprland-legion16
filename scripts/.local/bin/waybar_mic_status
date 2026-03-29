@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+out="$(wpctl get-volume @DEFAULT_AUDIO_SOURCE@ 2>/dev/null || true)"
+
+if [[ -z "$out" ]]; then
+  printf '{"text":"󰍭 --","tooltip":"Microphone status unavailable","class":"muted"}\n'
+  exit 0
+fi
+
+percent="$(awk '{printf "%.0f", $2 * 100}' <<<"$out")"
+
+if [[ "$out" == *"[MUTED]"* ]]; then
+  printf '{"text":"󰍭 %s%%","tooltip":"Microphone muted","class":"muted"}\n' "$percent"
+else
+  printf '{"text":"󰍬 %s%%","tooltip":"Microphone active","class":"active"}\n' "$percent"
+fi

@@ -1,0 +1,135 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Generate Waybar network menu with dynamic VPN submenu from nmcli connections.
+# Also generates wrapper scripts vpn_connect_N and vpn_disconnect_N used by menu-actions.
+
+MAX=10
+CTX_DIR="$HOME/.config/waybar/context"
+MENU_FILE="$CTX_DIR/network.xml"
+BIN_DIR="$HOME/.local/bin"
+
+mkdir -p "$CTX_DIR" "$BIN_DIR"
+
+# Collect VPN connection names (up to MAX)
+# Collect VPN connection names (up to MAX). If nmcli is unavailable, proceed with none.
+if command -v nmcli >/dev/null 2>&1; then
+  mapfile -t VPNS < <(nmcli -t -f NAME,TYPE connection show | awk -F: '$2=="vpn"{print $1}' | head -n "$MAX")
+else
+  VPNS=()
+fi
+
+# Write XML
+{
+  cat <<'XML'
+<?xml version="1.0" encoding="UTF-8"?>
+<interface>
+  <object class="GtkMenu" id="menu">
+
+    <child>
+      <object class="GtkMenuItem" id="action-1">
+        <property name="label">Dissconect</property>
+      </object>
+    </child>
+
+    <child>
+      <object class="GtkMenuItem" id="action-2">
+        <property name="label">Reconnect</property>
+      </object>
+    </child>
+
+    <child>
+      <object class="GtkMenuItem" id="vpn-root">
+        <property name="label">VPN</property>
+        <child type="submenu">
+          <object class="GtkMenu">
+XML
+
+  # Always emit up to MAX slots so Waybar's menu-actions ids always exist.
+  idx=1
+  for name in "${VPNS[@]}"; do
+      esc_label="${name//&/&amp;}"
+      esc_label="${esc_label//</&lt;}"
+      esc_label="${esc_label//>/&gt;}"
+      cat <<XML
+            <child>
+              <object class="GtkMenuItem" id="vpn-$idx">
+                <property name="label">$esc_label</property>
+                <child type="submenu">
+                  <object class="GtkMenu">
+                    <child>
+                      <object class="GtkMenuItem" id="vpn-$idx-connect">
+                        <property name="label">Connect</property>
+                      </object>
+                    </child>
+                    <child>
+                      <object class="GtkMenuItem" id="vpn-$idx-disconnect">
+                        <property name="label">Disconnect</property>
+                      </object>
+                    </child>
+                  </object>
+                </child>
+              </object>
+            </child>
+XML
+      # Generate wrappers
+      printf '#!/usr/bin/env bash
+exec "%s" up %q
+' "$BIN_DIR/vpn_toggle" "$name" > "$BIN_DIR/vpn_connect_$idx"
+      printf '#!/usr/bin/env bash
+exec "%s" down %q
+' "$BIN_DIR/vpn_toggle" "$name" > "$BIN_DIR/vpn_disconnect_$idx"
+      chmod +x "$BIN_DIR/vpn_connect_$idx" "$BIN_DIR/vpn_disconnect_$idx"
+      ((idx++))
+  done
+
+  # Fill remaining slots as disabled placeholders so GTK ids exist
+  while (( idx <= MAX )); do
+    cat <<XML
+            <child>
+              <object class="GtkMenuItem" id="vpn-$idx">
+                <property name="label">(empty)</property>
+                <property name="sensitive">False</property>
+                <child type="submenu">
+                  <object class="GtkMenu">
+                    <child>
+                      <object class="GtkMenuItem" id="vpn-$idx-connect">
+                        <property name="label">Connect</property>
+                        <property name="sensitive">False</property>
+                      </object>
+                    </child>
+                    <child>
+                      <object class="GtkMenuItem" id="vpn-$idx-disconnect">
+                        <property name="label">Disconnect</property>
+                        <property name="sensitive">False</property>
+                      </object>
+                    </child>
+                  </object>
+                </child>
+              </object>
+            </child>
+XML
+    # No wrappers for empty slots
+    ((idx++))
+  done
+
+  cat <<'XML'
+          </object>
+        </child>
+      </object>
+    </child>
+
+    <child><object class="GtkSeparatorMenuItem" id="separator"/></child>
+
+    <child>
+      <object class="GtkMenuItem" id="action-3">
+        <property name="label"> Network settings</property>
+      </object>
+    </child>
+
+  </object>
+</interface>
+XML
+} > "$MENU_FILE"
+
+exit 0

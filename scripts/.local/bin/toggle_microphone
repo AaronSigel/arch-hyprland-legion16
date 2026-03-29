@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Toggle mute state of the default audio source (microphone)
+
+notify() {
+  command -v notify-send >/dev/null 2>&1 || return 0
+  local state
+  state=$(wpctl get-volume @DEFAULT_AUDIO_SOURCE@ 2>/dev/null | awk '{print $NF}')
+  case "$state" in
+    "[MUTED]")
+      notify-send -a "Audio" "Microphone" "Muted"
+      ;;
+    *)
+      notify-send -a "Audio" "Microphone" "Unmuted"
+      ;;
+  esac
+}
+
+wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle
+notify
+

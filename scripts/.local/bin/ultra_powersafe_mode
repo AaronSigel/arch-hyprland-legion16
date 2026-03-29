@@ -1,0 +1,21 @@
+#!/bin/bash
+set -euo pipefail
+
+if ! command -v powertop >/dev/null 2>&1 || ! command -v powerprofilesctl >/dev/null 2>&1; then
+    notify-send --icon dialog-warning --app-name "$0" \
+                "Powersafe mode unavailable" "powertop or powerprofilesctl is not installed"
+    exit 1
+fi
+
+# re-run as root
+if [ "$(id -u)" -ne 0 ]; then
+    pkexec "$0" "$@"
+    exit
+fi
+
+# Enables pcie powersupersave ASPM policy
+echo powersupersave > /sys/module/pcie_aspm/parameters/policy
+
+# Apply best options of powertop
+powertop --auto-tune
+powerprofilesctl set power-saver

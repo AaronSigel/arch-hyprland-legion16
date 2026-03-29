@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+command -v nmcli >/dev/null 2>&1 || exit 1
+
+IFACE="$(nmcli -t -f DEVICE,TYPE dev | awk -F: '$2=="wifi"{print $1; exit}')"
+[ -n "${IFACE:-}" ] || exit 0
+
+nmcli dev disconnect "$IFACE"

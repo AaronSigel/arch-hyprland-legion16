@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<interface>
+<object class="GtkMenu" id="menu">
+    <child>
+        <object class="GtkMenuItem" id="legion-1">
+            <property name="label">Toggle battery conservation</property>
+        </object>
+    </child>
+
+    <child>
+        <object class="GtkMenuItem" id="legion-2">
+            <property name="label">Toggle rapid charge</property>
+        </object>
+    </child>
+
+    <child>
+        <object class="GtkMenuItem" id="legion-3">
+            <property name="label">Toggle Fn lock</property>
+        </object>
+    </child>
+
+    <child>
+        <object class="GtkMenuItem" id="legion-4">
+            <property name="label">Toggle USB charging</property>
+        </object>
+    </child>
+
+    <child><object class="GtkSeparatorMenuItem" id="separator"/></child>
+
+    <child>
+        <object class="GtkMenuItem" id="legion-5">
+            <property name="label">Open Legion GUI</property>
+        </object>
+    </child>
+</object>
+</interface>

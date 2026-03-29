@@ -1,0 +1,2 @@
+#!/usr/bin/env bash
+exec "/home/funder/.local/bin/vpn_toggle" down Tun_ST

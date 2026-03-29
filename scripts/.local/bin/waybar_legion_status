@@ -1,0 +1,93 @@
+#!/usr/bin/env python3
+import json
+import pathlib
+import subprocess
+
+
+BASE_IDEAPAD = pathlib.Path("/sys/bus/platform/drivers/ideapad_acpi/VPC2004:00")
+BASE_LEGION = pathlib.Path("/sys/module/legion_laptop/drivers/platform:legion/PNP0C09:00")
+PLATFORM_PROFILE = pathlib.Path("/sys/firmware/acpi/platform_profile")
+
+
+FEATURES = {
+    "Battery conservation": BASE_IDEAPAD / "conservation_mode",
+    "Rapid charge": BASE_LEGION / "rapidcharge",
+    "Fn lock": BASE_IDEAPAD / "fn_lock",
+    "USB charging": BASE_IDEAPAD / "usb_charging",
+    "Camera": BASE_IDEAPAD / "camera_power",
+    "Overdrive": BASE_LEGION / "overdrive",
+    "G-Sync": BASE_LEGION / "gsync",
+}
+
+
+def read_text(path: pathlib.Path, default: str = "n/a") -> str:
+    try:
+        return path.read_text(encoding="utf-8").strip()
+    except OSError:
+        return default
+
+
+def read_flag(path: pathlib.Path) -> str:
+    value = read_text(path, default="?")
+    if value == "1":
+        return "on"
+    if value == "0":
+        return "off"
+    return "n/a"
+
+
+def power_profile() -> str:
+    try:
+        result = subprocess.run(
+            ["powerprofilesctl", "get"],
+            check=True,
+            capture_output=True,
+            text=True,
+        )
+    except (OSError, subprocess.CalledProcessError):
+        return "unknown"
+    return result.stdout.strip() or "unknown"
+
+
+def main() -> None:
+    statuses = {name: read_flag(path) for name, path in FEATURES.items()}
+    profile = read_text(PLATFORM_PROFILE, default="unknown")
+    daemon_profile = power_profile()
+
+    if statuses["Battery conservation"] == "on":
+        text = "󰌢 ECO"
+        module_class = "conservation"
+    elif statuses["Rapid charge"] == "on":
+        text = "󰌢 FAST"
+        module_class = "rapid"
+    elif daemon_profile == "performance":
+        text = "󰌢 PERF"
+        module_class = "performance"
+    elif daemon_profile == "power-saver":
+        text = "󰌢 SAVE"
+        module_class = "power-saver"
+    else:
+        text = "󰌢 BAL"
+        module_class = "balanced"
+
+    tooltip_lines = [
+        "Lenovo Legion",
+        f"Platform profile: {profile}",
+        f"Power profile: {daemon_profile}",
+    ]
+    tooltip_lines.extend(f"{name}: {value}" for name, value in statuses.items())
+
+    print(
+        json.dumps(
+            {
+                "text": text,
+                "tooltip": "\n".join(tooltip_lines),
+                "class": module_class,
+            },
+            ensure_ascii=False,
+        )
+    )
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,229 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<interface>
+<object class="GtkMenu" id="menu">
+    <child>
+      <object class="GtkMenuItem" id="action-1">
+        <property name="label">Monitor system</property>
+        <child type="submenu">
+            <object class="GtkMenu">
+                <child>
+                    <object class="GtkMenuItem" id="action-1-1">
+                        <property name="label">htop</property>
+                    </object>
+                </child>
+
+                <child>
+                    <object class="GtkMenuItem" id="action-1-2">
+                        <property name="label">nvtop</property>
+                    </object>
+                </child>
+
+                <child>
+                    <object class="GtkMenuItem" id="action-1-3">
+                        <property name="label">powertop</property>
+                    </object>
+                </child>
+            </object>
+        </child>
+
+      </object>
+    </child>
+
+    <child>
+      <object class="GtkMenuItem" id="action-2">
+        <property name="label">Connectivity</property>
+        <child type="submenu">
+            <object class="GtkMenu">
+                <child>
+                    <object class="GtkMenuItem" id="action-2-1">
+                        <property name="label">Toggle Bluetooth</property>
+                    </object>
+                </child>
+
+                <child>
+                    <object class="GtkMenuItem" id="action-2-2">
+                        <property name="label">Bluetooth manager</property>
+                    </object>
+                </child>
+
+                <child>
+                    <object class="GtkMenuItem" id="action-2-3">
+                        <property name="label">Connect last BT device</property>
+                    </object>
+                </child>
+
+                <child>
+                    <object class="GtkMenuItem" id="action-2-4">
+                        <property name="label">Toggle VPN</property>
+                    </object>
+                </child>
+
+                <child>
+                    <object class="GtkMenuItem" id="action-2-5">
+                        <property name="label">Network settings</property>
+                    </object>
+                </child>
+            </object>
+        </child>
+
+      </object>
+    </child>
+
+    <child>
+      <object class="GtkMenuItem" id="action-3">
+        <property name="label">Power &amp; Sleep</property>
+        <child type="submenu">
+            <object class="GtkMenu">
+                <child>
+                    <object class="GtkMenuItem" id="action-3-1">
+                        <property name="label">Suspend</property>
+                    </object>
+                </child>
+
+                <child>
+                    <object class="GtkMenuItem" id="action-3-2">
+                        <property name="label">Hibernate</property>
+                    </object>
+                </child>
+
+                <child>
+                    <object class="GtkMenuItem" id="action-3-3">
+                        <property name="label">Suspend then hibernate</property>
+                    </object>
+                </child>
+
+                <child>
+                    <object class="GtkMenuItem" id="action-3-4">
+                        <property name="label">Cycle power profile</property>
+                    </object>
+                </child>
+
+                <child>
+                    <object class="GtkMenuItem" id="action-3-5">
+                        <property name="label">Ultra powersave</property>
+                    </object>
+                </child>
+
+                <child>
+                    <object class="GtkMenuItem" id="action-3-6">
+                        <property name="label">Lock screen</property>
+                    </object>
+                </child>
+            </object>
+        </child>
+      </object>
+    </child>
+
+    <child>
+      <object class="GtkMenuItem" id="action-4">
+        <property name="label">Legion</property>
+        <child type="submenu">
+            <object class="GtkMenu">
+                <child>
+                    <object class="GtkMenuItem" id="action-4-1">
+                        <property name="label">Battery conservation</property>
+                    </object>
+                </child>
+
+                <child>
+                    <object class="GtkMenuItem" id="action-4-2">
+                        <property name="label">Rapid charge</property>
+                    </object>
+                </child>
+
+                <child>
+                    <object class="GtkMenuItem" id="action-4-3">
+                        <property name="label">Fn lock</property>
+                    </object>
+                </child>
+
+                <child>
+                    <object class="GtkMenuItem" id="action-4-4">
+                        <property name="label">USB charging</property>
+                    </object>
+                </child>
+
+                <child>
+                    <object class="GtkMenuItem" id="action-4-5">
+                        <property name="label">Legion GUI</property>
+                    </object>
+                </child>
+            </object>
+        </child>
+
+      </object>
+    </child>
+
+    <child>
+      <object class="GtkMenuItem" id="action-5">
+        <property name="label">Displays</property>
+        <child type="submenu">
+            <object class="GtkMenu">
+                <child>
+                    <object class="GtkMenuItem" id="action-5-1">
+                        <property name="label">Laptop native</property>
+                    </object>
+                </child>
+
+                <child>
+                    <object class="GtkMenuItem" id="action-5-2">
+                        <property name="label">External 60Hz</property>
+                    </object>
+                </child>
+
+                <child>
+                    <object class="GtkMenuItem" id="action-5-3">
+                        <property name="label">External 144Hz</property>
+                    </object>
+                </child>
+            </object>
+        </child>
+      </object>
+    </child>
+
+    <child>
+      <object class="GtkMenuItem" id="action-6">
+        <property name="label">Input</property>
+        <child type="submenu">
+            <object class="GtkMenu">
+                <child>
+                    <object class="GtkMenuItem" id="action-6-1">
+                        <property name="label">Toggle microphone</property>
+                    </object>
+                </child>
+
+                <child>
+                    <object class="GtkMenuItem" id="action-6-2">
+                        <property name="label">Next keyboard layout</property>
+                    </object>
+                </child>
+            </object>
+        </child>
+      </object>
+    </child>
+
+    <child>
+      <object class="GtkMenuItem" id="action-7">
+        <property name="label">Theme settings</property>
+        <child type="submenu">
+            <object class="GtkMenu">
+                <child>
+                    <object class="GtkMenuItem" id="action-7-1">
+                        <property name="label">GTK settings</property>
+                    </object>
+                </child>
+            </object>
+        </child>
+      </object>
+    </child>
+
+    <child><object class="GtkSeparatorMenuItem" id="separator"/></child>
+
+    <child>
+      <object class="GtkMenuItem" id="action-8">
+        <property name="label">Reload config</property>
+      </object>
+    </child>
+
+</object>
+</interface>

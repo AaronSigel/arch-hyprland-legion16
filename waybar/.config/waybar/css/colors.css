@@ -1,0 +1,16 @@
+/* Dark red palette */
+
+/* Backgrounds with a subtle red tint */
+@define-color module-bg rgba(18, 9, 12, 0.92);
+@define-color tooltip-bg rgba(18, 9, 12, 1);
+
+/* Text / secondary */
+@define-color fg #e6d8da;          /* main foreground */
+@define-color inactive #8a6a70;    /* muted/inactive */
+@define-color workspace-fg @fg;
+
+/* Accents (shifted to red family) */
+@define-color red   #e24b5b;  /* primary accent */
+@define-color blue  #b53a3a;  /* used by some icons; keep in red hue */
+@define-color yellow #d39b4c; /* warm amber */
+@define-color green  #6ea07a; /* soft green for status */

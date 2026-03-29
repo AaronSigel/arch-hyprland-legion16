@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+command -v rofi >/dev/null 2>&1 || {
+  notify-send -a "Power" "Power menu unavailable" "rofi is not installed"
+  exit 1
+}
+
+choice="$(
+  printf 'Lock\nSuspend\nReboot\nPoweroff\nLogout\n' |
+    rofi -dmenu -i -p "Power"
+)"
+
+case "$choice" in
+  Lock)
+    exec hyprctl dispatch exec 'pidof hyprlock || hyprlock'
+    ;;
+  Suspend)
+    exec systemctl suspend
+    ;;
+  Reboot)
+    exec systemctl reboot
+    ;;
+  Poweroff)
+    exec systemctl poweroff
+    ;;
+  Logout)
+    exec hyprctl dispatch exit
+    ;;
+esac

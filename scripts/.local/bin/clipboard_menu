@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+for cmd in cliphist rofi wl-copy; do
+  command -v "$cmd" >/dev/null 2>&1 || {
+    notify-send -a "Clipboard" "Clipboard menu unavailable" "$cmd is not installed"
+    exit 1
+  }
+done
+
+selection="$(
+  cliphist list |
+    rofi -dmenu -i -p "Clipboard"
+)"
+
+[[ -n "$selection" ]] || exit 0
+
+printf '%s' "$selection" | cliphist decode | wl-copy
+notify-send -a "Clipboard" "Clipboard" "Copied selected entry"

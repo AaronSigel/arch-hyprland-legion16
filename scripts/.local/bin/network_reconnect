@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+command -v nmcli >/dev/null 2>&1 || exit 1
+
+# Сначала пробуем активный профиль Wi-Fi
+ACTIVE_WIFI="$(nmcli -t -f NAME,TYPE connection show --active \
+  | awk -F: '$2=="wifi"{print $1; exit}')"
+
+if [ -n "${ACTIVE_WIFI:-}" ]; then
+  nmcli connection up id "$ACTIVE_WIFI"
+  exit 0
+fi
+
+# Если активного нет — поднимаем первый Wi-Fi-профиль в списке
+LAST_WIFI="$(nmcli -t -f NAME,TYPE connection show \
+  | awk -F: '$2=="wifi"{print $1; exit}')"
+
+[ -n "${LAST_WIFI:-}" ] || exit 0
+nmcli connection up id "$LAST_WIFI"

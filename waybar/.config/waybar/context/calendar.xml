@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<interface>
+  <object class="GtkMenu" id="menu">
+    <child>
+      <object class="GtkMenuItem" id="prev">
+        <property name="label">◀ Предыдущий месяц</property>
+      </object>
+    </child>
+    <child>
+      <object class="GtkMenuItem" id="next">
+        <property name="label">Следующий месяц ▶</property>
+      </object>
+    </child>
+    <child>
+      <object class="GtkSeparatorMenuItem" id="sep1"/>
+    </child>
+    <child>
+      <object class="GtkMenuItem" id="mode">
+        <property name="label">Переключить режим (месяц/год)</property>
+      </object>
+    </child>
+  </object>
+  <!-- Note: Waybar expects GtkMenu with id "menu". IDs map to menu-actions in config. -->
+</interface>
+

@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+profile=${1:-desk144}
+
+apply_monitor() {
+    hyprctl keyword monitor "$1" >/dev/null
+}
+
+case "$profile" in
+    laptop)
+        apply_monitor "eDP-2,2560x1600@60,0x0,1.6"
+        apply_monitor "HDMI-A-1,disable"
+        ;;
+    desk60)
+        apply_monitor "eDP-2,2560x1600@60,0x0,1.6"
+        apply_monitor "HDMI-A-1,1920x1080@60,1600x0,1"
+        ;;
+    desk144)
+        apply_monitor "eDP-2,2560x1600@60,0x0,1.6"
+        apply_monitor "HDMI-A-1,1920x1080@144,1600x0,1"
+        ;;
+    *)
+        echo "Usage: reset_monitors {laptop|desk60|desk144}" >&2
+        exit 1
+        ;;
+esac

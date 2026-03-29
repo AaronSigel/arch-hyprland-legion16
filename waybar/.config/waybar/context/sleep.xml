@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<interface>
+<object class="GtkMenu" id="menu">
+    <child>
+        <object class="GtkMenuItem" id="sleep-1">
+            <property name="label">Suspend</property>
+        </object>
+    </child>
+
+    <child>
+        <object class="GtkMenuItem" id="sleep-2">
+            <property name="label">Hibernate</property>
+        </object>
+    </child>
+
+    <child>
+        <object class="GtkMenuItem" id="sleep-3">
+            <property name="label">Suspend then hibernate</property>
+        </object>
+    </child>
+
+    <child><object class="GtkSeparatorMenuItem" id="separator"/></child>
+
+    <child>
+        <object class="GtkMenuItem" id="sleep-4">
+            <property name="label">Lock screen</property>
+        </object>
+    </child>
+</object>
+</interface>

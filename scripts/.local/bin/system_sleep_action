@@ -1,0 +1,46 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+notify() {
+    command -v notify-send >/dev/null 2>&1 || return 0
+    notify-send -a "Sleep" "$1" "$2"
+}
+
+can_action() {
+    local method=$1
+    local result
+    result=$(busctl call org.freedesktop.login1 /org/freedesktop/login1 org.freedesktop.login1.Manager "$method" 2>/dev/null || true)
+    [[ "$result" == *'"yes"'* || "$result" == *'"challenge"'* ]]
+}
+
+action=${1:-}
+
+case "$action" in
+    suspend)
+        exec systemctl suspend
+        ;;
+    hibernate)
+        if ! can_action CanHibernate; then
+            notify "Hibernate unavailable" "logind reports hibernate is not available."
+            exit 1
+        fi
+        exec systemctl hibernate
+        ;;
+    suspend-then-hibernate)
+        if ! can_action CanSuspendThenHibernate; then
+            notify "Suspend-then-hibernate unavailable" "logind reports this action is not available."
+            exit 1
+        fi
+        exec systemctl suspend-then-hibernate
+        ;;
+    lock)
+        if pidof hyprlock >/dev/null 2>&1; then
+            exit 0
+        fi
+        exec hyprlock
+        ;;
+    *)
+        echo "Usage: system_sleep_action {suspend|hibernate|suspend-then-hibernate|lock}" >&2
+        exit 1
+        ;;
+esac

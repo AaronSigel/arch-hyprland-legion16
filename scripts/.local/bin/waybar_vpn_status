@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+vpn_names="$(
+  nmcli -t -f TYPE,NAME connection show --active 2>/dev/null |
+    awk -F: '$1 == "vpn" || $1 == "wireguard" || $1 == "tun" {print $2}'
+)"
+
+if [[ -n "$vpn_names" ]]; then
+  joined="$(printf '%s\n' "$vpn_names" | awk 'BEGIN { first = 1 } { if (!first) printf ", "; printf "%s", $0; first = 0 }')"
+  printf '{"text":"󰦝 %s","tooltip":"Active VPN: %s","class":"connected"}\n' "$joined" "$joined"
+else
+  printf '{"text":"󰦞","tooltip":"VPN disconnected","class":"disconnected"}\n'
+fi

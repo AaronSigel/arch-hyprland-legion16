@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Take a screenshot and copy to clipboard (Wayland).
+# Default: region select with slurp; fallback: full screen with grim.
+
+notify() {
+  command -v notify-send >/dev/null 2>&1 || return 0
+  notify-send -a "Screenshot" "Copied to clipboard" "PNG image placed in clipboard"
+}
+
+have() { command -v "$1" >/dev/null 2>&1; }
+
+if have grim && have slurp && have wl-copy; then
+  grim -g "$(slurp)" - | wl-copy --type image/png && notify && exit 0
+fi
+
+if have grim && have wl-copy; then
+  grim - | wl-copy --type image/png && notify && exit 0
+fi
+
+echo "screenshot_clipboard: require grim and wl-copy (and optionally slurp)" >&2
+exit 1
+

@@ -1,0 +1,101 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Требуемые утилиты
+command -v nmcli >/dev/null 2>&1 || exit 1
+command -v wofi  >/dev/null 2>&1 || exit 1
+
+# Находим Wi-Fi интерфейс
+IFACE="$(nmcli -t -f DEVICE,TYPE dev | awk -F: '$2=="wifi"{print $1; exit}')"
+[ -n "${IFACE:-}" ] || exit 0
+
+# Включаем Wi-Fi
+nmcli radio wifi on
+
+# Активная сеть (для пометки *)
+ACTIVE_SSID="$(nmcli -t -f NAME,TYPE connection show --active \
+  | awk -F: '$2=="wifi"{print $1; exit}')"
+
+# Формируем список сетей:
+# "* SSID [SECURITY] SIGNAL%"
+LIST="$(nmcli -t -f SSID,SECURITY,SIGNAL dev wifi list ifname "$IFACE" \
+  | awk -F: -v active="$ACTIVE_SSID" '
+      NR>1 && $1!="" {
+        ssid=$1
+        sec=$2
+        sig=$3
+        if (sec=="") sec="open"
+        mark = (ssid==active ? "*" : " ")
+        printf "%s %-32s [%s] %s%%\n", mark, ssid, sec, sig
+      }')"
+
+[ -n "${LIST:-}" ] || exit 0
+
+# Выбор сети через wofi
+CHOICE="$(printf '%s\n' "$LIST" \
+  | wofi --dmenu -i -p 'Wi-Fi сети' || true)"
+
+[ -n "${CHOICE:-}" ] || exit 0
+
+# Парсим SSID и тип защиты
+SSID="$(printf '%s' "$CHOICE" \
+  | sed 's/^.\s*//' \
+  | sed 's/[[:space:]]\+\[.*//')"
+
+SECURITY="$(printf '%s' "$CHOICE" \
+  | sed -n 's/.*\[\(.*\)\].*/\1/p')"
+
+[ -n "${SSID:-}" ] || exit 0
+[ -n "${SECURITY:-}" ] || SECURITY="open"
+
+# Имя профиля — берём равным SSID
+CON_NAME="$SSID"
+
+# ---- Открытые сети: можно обойтись без wifi-sec.* ----
+if [ "$SECURITY" = "open" ]; then
+  # Пытаемся просто подключиться
+  if nmcli device wifi connect "$SSID" ifname "$IFACE" >/dev/null 2>&1; then
+    exit 0
+  fi
+  # Если профиль уже есть, пробуем его поднять
+  if nmcli -t -f NAME,TYPE connection show \
+       | awk -F: -v n="$CON_NAME" '$2=="wifi" && $1==n {found=1} END{exit !found}'; then
+    nmcli connection up id "$CON_NAME" >/dev/null 2>&1 || exit 1
+    exit 0
+  fi
+  exit 1
+fi
+
+# ---- Защищённые сети: всегда задаём wifi-sec.key-mgmt и wifi-sec.psk ----
+
+# Функция запроса пароля через wofi в password-режиме
+ask_password() {
+  local ssid="$1" pw
+  pw="$(printf '\n' \
+    | wofi --dmenu --password -P '*' -p "Пароль для ${ssid}" || true)"
+  printf '%s' "$pw"
+}
+
+PASS="$(ask_password "$SSID")"
+[ -n "${PASS:-}" ] || exit 0   # отмена
+
+# Проверяем, есть ли уже профиль с таким именем
+if nmcli -t -f NAME,TYPE connection show \
+     | awk -F: -v n="$CON_NAME" '$2=="wifi" && $1==n {found=1} END{exit !found}'; then
+  # Обновляем существующий профиль
+  nmcli connection modify "$CON_NAME" \
+    wifi-sec.key-mgmt wpa-psk \
+    wifi-sec.psk "$PASS" \
+    802-11-wireless.ssid "$SSID" \
+    802-11-wireless.mode infrastructure >/dev/null 2>&1
+else
+  # Создаём новый профиль
+  nmcli connection add type wifi ifname "$IFACE" \
+    con-name "$CON_NAME" ssid "$SSID" \
+    wifi-sec.key-mgmt wpa-psk \
+    wifi-sec.psk "$PASS" \
+    802-11-wireless.mode infrastructure >/dev/null 2>&1
+fi
+
+# Поднимаем профиль
+nmcli connection up id "$CON_NAME"

@@ -1,0 +1,165 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+STATE_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/brightness"
+STATE_FILE="$STATE_DIR/panel"
+NOTIFY_HINT="string:x-canonical-private-synchronous:brightness"
+
+notify() {
+  local title="$1"
+  local body="${2:-}"
+
+  command -v notify-send >/dev/null 2>&1 || return 0
+  notify-send -a "Brightness" -h "$NOTIFY_HINT" "$title" "$body"
+}
+
+first_backlight() {
+  find /sys/class/backlight -mindepth 1 -maxdepth 1 -printf '%f\n' 2>/dev/null | head -n 1
+}
+
+BACKLIGHT_DEVICE="${BACKLIGHT_DEVICE:-$(first_backlight)}"
+BACKLIGHT_PATH="/sys/class/backlight/$BACKLIGHT_DEVICE"
+
+require_backlight() {
+  if [[ -z "${BACKLIGHT_DEVICE:-}" || ! -d "$BACKLIGHT_PATH" ]]; then
+    notify "Brightness unavailable" "No backlight device was found."
+    exit 1
+  fi
+}
+
+read_value() {
+  local name="$1"
+  cat "$BACKLIGHT_PATH/$name"
+}
+
+write_raw() {
+  local value="$1"
+  local target="$BACKLIGHT_PATH/brightness"
+
+  if [[ -w "$target" ]]; then
+    printf '%s\n' "$value" > "$target"
+    return
+  fi
+
+  if command -v brightnessctl >/dev/null 2>&1; then
+    brightnessctl -d "$BACKLIGHT_DEVICE" set "$value" >/dev/null
+    return
+  fi
+
+  if command -v pkexec >/dev/null 2>&1; then
+    pkexec /bin/sh -c 'printf "%s\n" "$1" > "$2"' sh "$value" "$target"
+    return
+  fi
+
+  notify "Brightness unavailable" "No writable backend was found."
+  exit 1
+}
+
+clamp_raw() {
+  local raw="$1"
+  local max="$2"
+  local min=$(( max / 100 ))
+
+  (( min < 1 )) && min=1
+  (( raw < min )) && raw=$min
+  (( raw > max )) && raw=$max
+
+  printf '%s\n' "$raw"
+}
+
+target_from_spec() {
+  local spec="$1"
+  local current max delta pct raw
+
+  current="$(read_value brightness)"
+  max="$(read_value max_brightness)"
+
+  case "$spec" in
+    *%+)
+      delta="${spec%%%+}"
+      raw=$(( current + (max * delta + 99) / 100 ))
+      ;;
+    *%-)
+      delta="${spec%%%-}"
+      raw=$(( current - (max * delta + 99) / 100 ))
+      ;;
+    *%)
+      pct="${spec%%%}"
+      raw=$(( (max * pct + 50) / 100 ))
+      ;;
+    *)
+      raw="$spec"
+      ;;
+  esac
+
+  clamp_raw "$raw" "$max"
+}
+
+current_percent() {
+  local current max
+
+  current="$(read_value actual_brightness)"
+  max="$(read_value max_brightness)"
+  printf '%s\n' $(( (current * 100 + max / 2) / max ))
+}
+
+save_current() {
+  mkdir -p "$STATE_DIR"
+  read_value brightness > "$STATE_FILE"
+}
+
+restore_saved() {
+  [[ -f "$STATE_FILE" ]] || return 0
+  write_raw "$(cat "$STATE_FILE")"
+}
+
+set_brightness() {
+  local spec="$1"
+  local raw
+
+  raw="$(target_from_spec "$spec")"
+  save_current
+  write_raw "$raw"
+}
+
+usage() {
+  cat <<'EOF' >&2
+Usage:
+  brightness <value>
+  brightness set <value>
+  brightness save
+  brightness restore
+  brightness get
+
+Examples:
+  brightness 5%+
+  brightness 10%-
+  brightness 75%
+EOF
+}
+
+require_backlight
+
+if [[ $# -eq 0 ]]; then
+  usage
+  exit 1
+fi
+
+case "$1" in
+  save)
+    save_current
+    ;;
+  restore)
+    restore_saved
+    ;;
+  get)
+    current_percent
+    ;;
+  set)
+    [[ $# -ge 2 ]] || { usage; exit 1; }
+    set_brightness "$2"
+    ;;
+  *)
+    set_brightness "$1"
+    ;;
+esac
